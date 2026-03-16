@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+
+env/
+venv/
+ENV/
+
+# Environment & secrets
+.env
+.env.*
+pulmoscan-a2b88-firebase-adminsdk-*.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
