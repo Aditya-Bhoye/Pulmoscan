@@ -1,103 +1,66 @@
-# 🫁 PulmoScan – Lung Cancer Detection using CNN
+# PulmoScan
 
-PulmoScan is a deep learning-based system that detects lung cancer from **CT scan images** using a **Convolutional Neural Network (CNN)**.
+A web app classifies lung CT scans as normal, benign or malignant.
+A ResNet-50 model in PyTorch makes the prediction.
 
-The model analyzes lung CT scans and predicts whether the patient condition is:
+## Features
 
-* **Normal**
-* **Benign Tumor**
-* **Malignant Tumor**
+- **Scan analysis.** Upload a CT scan and get a class, a confidence score and the probability of each class.
+- **Risk level and advice.** Each result comes with a risk level and a recommendation.
+- **PDF report.** Download a report of an analysis, with charts.
+- **History.** Each user sees their past analyses.
+- **Accounts.** Sign-up and login with Firebase Authentication. Scans go to Firebase Storage and results to Firestore.
 
-The goal of this project is to support **early lung cancer detection** by providing an automated analysis of CT scan images.
+## Model
 
----
+- ResNet-50 backbone with a new classifier head: dropout, a 512-unit layer, ReLU, dropout, and 3 outputs.
+- Input images are resized to 384 × 384 and normalized with ImageNet means.
+- Classes: normal, benign, malignant.
 
-## 🚀 Features
+The model file is not in this repository. The app downloads it on start from `MODEL_URL`.
 
-* Lung cancer detection using **CT scan images**
-* Deep Learning **CNN architecture**
-* Multi-class classification
-* Automatic feature extraction from medical images
-* High accuracy medical image classification
+## Project layout
 
----
+| Path | What it holds |
+|---|---|
+| `app.py` | Flask server: pages, auth, prediction, reports, history |
+| `backend_model.py` | The model class on its own |
+| `frontend/` | Dashboard, login and sign-up pages |
+| `render.yaml` | Deployment on Render |
 
-## 🧠 Model Architecture
+## Run
 
-PulmoScan uses a **Convolutional Neural Network (CNN)** consisting of:
+You need Python 3.10.
 
-1. Convolution Layers – extract image features
-2. ReLU Activation – introduce non-linearity
-3. Max Pooling – reduce dimensionality
-4. Fully Connected Layers – learn classification patterns
-5. Softmax Layer – final prediction output
-
-The model learns patterns from **lung CT scan images** and classifies them into three categories.
-
----
-
-## 📊 Dataset
-
-The dataset consists of **lung CT scan images** categorized into:
-
-* **Normal** – Healthy lung tissue
-* **Benign** – Non-cancerous tumor
-* **Malignant** – Cancerous tumor
-
-All images are preprocessed before training:
-
-* Image resizing
-* Normalization
-* Data augmentation (optional)
-
----
-
-## ⚙️ Technologies Used
-
-* Python 🐍
-* TensorFlow / Keras
-* OpenCV
-* NumPy
-* Matplotlib
-
----
-
-## 🖥️ How It Works
-
-1️⃣ Input CT Scan Image
-2️⃣ Image preprocessing
-3️⃣ Feature extraction using CNN
-4️⃣ Classification by trained model
-5️⃣ Output prediction (Normal / Benign / Malignant)
-
----
-
-## ▶️ How to Run the Project
-
-Clone the repository:
-
-git clone https://github.com/Aditya-Bhoye/Pulmoscan.git
-
-Navigate to project folder:
-
-cd Pulmoscan
-
-Install dependencies:
-
+```bash
 pip install -r requirements.txt
+python app.py
+```
 
-Run the model:
+Set these environment variables first:
 
-python main.py
+| Variable | Purpose |
+|---|---|
+| `MODEL_URL` | Where to download the model file |
+| `MODEL_PATH` | Where to save it (default `lung_cancer_model.pth`) |
+| `FIREBASE_ADMIN_JSON` | Firebase service account, as JSON |
+| `SECRET_KEY` | Flask session key |
 
----
+The app opens on port 5000. In production it runs under Gunicorn: `gunicorn app:app`.
 
-## 📈 Output
+## API
 
-The model analyzes CT scan images and predicts:
+| Route | Method | Does |
+|---|---|---|
+| `/api/predict` | POST | Classifies an uploaded scan |
+| `/api/generate-report` | POST | Builds a PDF report |
+| `/api/user/history` | GET | Lists the user's analyses |
+| `/api/health` | GET | Health check |
 
-* Normal Lung
-* Benign Tumor
-* Malignant Tumor
+## Stack
 
----
+Python · PyTorch · torchvision · Flask · Firebase · ReportLab · Gunicorn · Render
+
+## Note
+
+PulmoScan is a student project. It is not a medical device and does not replace a doctor's diagnosis.
